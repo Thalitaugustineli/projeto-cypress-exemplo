@@ -12,13 +12,13 @@ describe('Select Menu', () => {
 
   it('Selecionar opção no Select Value', () => {
     cy.get('#withOptGroup').click();
-    cy.get('.css-26l3qy-menu').contains('Group 1, Option 1').click();
-    cy.get('#withOptGroup').should('contain.text', 'Group 1, Option 1');
+    cy.contains('[role="option"]', 'Group 1, option 1').click();
+    cy.get('#withOptGroup').should('contain.text', 'Group 1, option 1');
   });
 
   it('Selecionar opção no Select One', () => {
     cy.get('#selectOne').click();
-    cy.get('.css-26l3qy-menu').contains('Dr.').click();
+    cy.contains('[role="option"]', 'Dr.').click();
     cy.get('#selectOne').should('contain.text', 'Dr.');
   });
 
@@ -27,14 +27,14 @@ describe('Select Menu', () => {
   });
 
   it('Selecionar múltiplas opções no Multi Select DropDown', () => {
-    cy.get('#selectMenuContainer').within(() => {
-      cy.get('.css-2b097c-container').first().click();
-    });
-    cy.get('.css-26l3qy-menu').contains('Green').click();
-    cy.get('.css-26l3qy-menu').contains('Blue').click();
+    cy.contains('p', 'Multiselect drop down').next().click();
+    cy.contains('[role="option"]', 'Green').click();
+    cy.contains('[role="option"]', 'Blue').click();
 
-    cy.get('#selectMenuContainer').should('contain.text', 'Green');
-    cy.get('#selectMenuContainer').should('contain.text', 'Blue');
+    cy.contains('p', 'Multiselect drop down')
+      .parent()
+      .should('contain.text', 'Green')
+      .and('contain.text', 'Blue');
   });
 
   it('Selecionar múltiplas opções no Standard Multi Select', () => {

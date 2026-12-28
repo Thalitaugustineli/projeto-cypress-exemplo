@@ -1,4 +1,22 @@
-# Ignorar screenshots e vídeos do Cypress
+
+# Dependências
+node_modules/
+
+# Evidências Cypress
 cypress/screenshots/
 cypress/videos/
-cypress/e2e/Projetos/Bradesco
+
+# Projeto fora do escopo
+cypress/e2e/Projetos/Bradesco/
+
+# Relatórios Allure
+allure-results/
+allure-report/
+
+# Variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*

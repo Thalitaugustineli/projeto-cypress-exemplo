@@ -1,73 +1,66 @@
-describe('Droppable', () => {
+const resizeBy = (selector, deltaX, deltaY) => {
+  const handle = `${selector} .react-resizable-handle`;
+
+  cy.get(handle)
+    .should('be.visible')
+    .then(($handle) => {
+      const rect = $handle[0].getBoundingClientRect();
+      const x = Math.round(rect.left + rect.width / 2);
+      const y = Math.round(rect.top + rect.height / 2);
+      const targetX = x + deltaX;
+      const targetY = y + deltaY;
+
+      cy.get(handle).realMouseDown({ position: 'center' });
+      cy.get('body')
+        .realMouseMove(targetX, targetY, { keepMouseDownButton: 'left' })
+        .realMouseUp({ x: targetX, y: targetY });
+    });
+};
+
+const expectSize = (selector, width, height) => {
+  cy.get(selector).should(($box) => {
+    const rect = $box[0].getBoundingClientRect();
+    expect(rect.width).to.be.closeTo(width, 2);
+    expect(rect.height).to.be.closeTo(height, 2);
+  });
+};
+
+describe('Resizable', () => {
   beforeEach(() => {
-    cy.visit('https://demoqa.com/droppable');
+    cy.visit('https://demoqa.com/resizable');
     cy.viewport(1920, 1080);
   });
 
-  it('Validar Título da página', () => {
+  it('Validar título e tamanho inicial das caixas', () => {
     cy.get('.text-center')
       .should('be.visible')
-      .and('contain.text', 'Droppable');
+      .and('contain.text', 'Resizable');
+
+    expectSize('#resizableBoxWithRestriction', 200, 200);
+    expectSize('#resizable', 200, 200);
   });
 
-  it('Validar drag and drop simples', () => {
-    cy.get('#draggable').trigger('mousedown', { which: 1 });
-    cy.get('#droppable')
-      .trigger('mousemove', { clientX: 300, clientY: 300 })
-      .trigger('mouseup', { force: true });
+  it('Respeitar os tamanhos mínimo e máximo da caixa restrita', () => {
+    const box = '#resizableBoxWithRestriction';
 
-    cy.get('#droppable p')
-      .should('contain.text', 'Dropped!');
+    resizeBy(box, 100, 50);
+    expectSize(box, 300, 250);
+
+    resizeBy(box, 1000, 1000);
+    expectSize(box, 500, 300);
+
+    resizeBy(box, -1000, -1000);
+    expectSize(box, 150, 150);
   });
 
-  it('Validar drag and drop com Accept', () => {
-    cy.contains('Accept').click();
+  it('Redimensionar livremente a caixa sem restrições', () => {
+    const box = '#resizable';
 
-    // Elemento não aceitável
-    cy.get('#notAcceptable').trigger('mousedown', { which: 1 });
-    cy.get('#acceptDropContainer #droppable')
-      .trigger('mousemove', { clientX: 300, clientY: 300 })
-      .trigger('mouseup', { force: true });
-
-    cy.get('#acceptDropContainer #droppable p')
-      .should('contain.text', 'Drop here');
-
-    // Elemento aceitável
-    cy.get('#acceptable').trigger('mousedown', { which: 1 });
-    cy.get('#acceptDropContainer #droppable')
-      .trigger('mousemove', { clientX: 300, clientY: 300 })
-      .trigger('mouseup', { force: true });
-
-    cy.get('#acceptDropContainer #droppable p')
-      .should('contain.text', 'Dropped!');
-  });
-
-  it('Validar drag and drop com Prevent Propagation', () => {
-    cy.contains('Prevent Propogation').click();
-
-    // Drop no inner box
-    cy.get('#dragBox').trigger('mousedown', { which: 1 });
-    cy.get('#notGreedyDropBox p')
-      .trigger('mousemove', { clientX: 300, clientY: 300 })
-      .trigger('mouseup', { force: true });
-
-    cy.get('#notGreedyDropBox p')
-      .should('contain.text', 'Dropped!');
-  });
-
-  it('Validar drag and drop com Revert Draggable', () => {
-    cy.contains('Revert Draggable').click();
-
-    // Arrasta e solta
-    cy.get('#revertable').trigger('mousedown', { which: 1 });
-    cy.get('#revertableDropContainer #droppable')
-      .trigger('mousemove', { clientX: 300, clientY: 300 })
-      .trigger('mouseup', { force: true });
-
-    cy.get('#revertableDropContainer #droppable p')
-      .should('contain.text', 'Dropped!');
-
-    // Valida que o elemento voltou à posição original
-    cy.get('#revertable').should('have.attr', 'style').and('include', 'position: relative');
+    resizeBy(box, 350, 150);
+    cy.get(box).should(($box) => {
+      const rect = $box[0].getBoundingClientRect();
+      expect(rect.width).to.be.greaterThan(500);
+      expect(rect.height).to.be.greaterThan(300);
+    });
   });
 });

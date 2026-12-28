@@ -15,6 +15,12 @@
 
 // Import commands.js using ES2015 syntax:
 import './commands'
+import "allure-cypress";
+import 'cypress-file-upload';
+import 'cypress-iframe';
+import 'allure-cypress';
+import "cypress-real-events"; // Simulador de eventos reais do usuário, como clique, digitação, etc.
+import '@4tw/cypress-drag-drop'; // Permite arrastar e soltar elementos na página usando Cypress. 
 
 //Ignorar erros do JS sites Demo
 // Adicione em [cypress/support/e2e.js](cypress/support/e2e.js)

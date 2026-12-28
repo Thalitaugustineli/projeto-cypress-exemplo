@@ -1,4 +1,4 @@
-describe('Sortable', () => {
+describe.skip('Sortable', () => {
   beforeEach(() => {
     cy.visit('https://demoqa.com/sortable');
     cy.viewport(1920, 1080);

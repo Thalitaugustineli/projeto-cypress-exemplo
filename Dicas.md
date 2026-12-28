@@ -58,3 +58,13 @@
 ## 📌 Como "filtrar" comandos
 Como Markdown não tem filtro dinâmico, basta **buscar pela categoria**.  
 Exemplo: se quiser todos os comandos de **Click**, procure por `Click` na tabela.
+
+
+Em 28/12/2026 foi configurado o allure reports
+
+Para executar todos os testes 
+Para gerar um report no allure de maneira automatica 
+
+
+npm run test:all
+

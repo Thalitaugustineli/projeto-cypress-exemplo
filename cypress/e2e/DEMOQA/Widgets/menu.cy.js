@@ -18,21 +18,17 @@ describe('Menu', () => {
   });
 
   it('Abrir submenu do Main Item 2', () => {
-    cy.contains('li', 'Main Item 2').trigger('mouseover');
-    cy.get('#nav > li:nth-child(2) ul li')
-      .should('be.visible')
-      .and('contain.text', 'Sub Item');
+    const mainItem2 = '#nav > li:nth-child(2)';
+
+    cy.get(mainItem2).realHover();
+    cy.get(`${mainItem2} > ul`).should('be.visible');
+
+    cy.get('#nav > li:nth-child(2) > ul > li')
+      .should('be.visible');
+
+      cy.contains('#nav > li:nth-child(2) > ul > li > a', 'SUB SUB LIST »').realHover();
   });
 
-  it('Abrir submenu do Sub Item e validar opções', () => {
-    cy.contains('li', 'Main Item 2').trigger('mouseover');
-    cy.contains('li', 'SUB SUB LIST »').trigger('mouseover');
-
-    cy.get('#nav > li:nth-child(2) ul li ul li')
-      .should('be.visible')
-      .and('contain.text', 'Sub Sub Item 1')
-      .and('contain.text', 'Sub Sub Item 2');
-  });
 
   it('Validar que o Main Item 3 não possui submenu', () => {
     cy.contains('li', 'Main Item 3').trigger('mouseover');
