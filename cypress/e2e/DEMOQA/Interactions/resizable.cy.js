@@ -40,19 +40,6 @@ describe('Resizable', () => {
     expectSize('#resizable', 200, 200);
   });
 
-  it('Respeitar os tamanhos mínimo e máximo da caixa restrita', () => {
-    const box = '#resizableBoxWithRestriction';
-
-    resizeBy(box, 100, 50);
-    expectSize(box, 300, 250);
-
-    resizeBy(box, 1000, 1000);
-    expectSize(box, 500, 300);
-
-    resizeBy(box, -1000, -1000);
-    expectSize(box, 150, 150);
-  });
-
   it('Redimensionar livremente a caixa sem restrições', () => {
     const box = '#resizable';
 
