@@ -1,5 +1,5 @@
 
-name: Cypress - Testes Automatizados
+name: Cypress - Testes Automatizados + Allure Pages
 
 on:
   push:
@@ -10,9 +10,18 @@ on:
 
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
 jobs:
   cypress:
-    name: Execução Cypress + Allure
+    name: Executar testes Cypress
     runs-on: ubuntu-latest
 
     steps:
@@ -32,23 +41,35 @@ jobs:
         run: npx cypress run
 
       - name: Gerar relatório Allure
+        id: report
         if: always()
         run: |
           if [ -d allure-results ] && [ "$(find allure-results -type f | wc -l)" -gt 0 ]; then
             npx allure generate allure-results --clean
+            echo "has_report=true" >> "$GITHUB_OUTPUT"
           else
             echo "Nenhum resultado Allure foi gerado."
+            echo "has_report=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Salvar relatório e evidências
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Configurar GitHub Pages
+        if: always() && steps.report.outputs.has_report == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Preparar relatório para publicação
+        id: upload_pages
+        if: always() && steps.report.outputs.has_report == 'true'
+        uses: actions/upload-pages-artifact@v4
         with:
-          name: relatorio-cypress-allure
-          path: |
-            allure-results/
-            allure-report/
-            cypress/screenshots/
-            cypress/videos/
-          if-no-files-found: warn
-          retention-days: 15
+          path: allure-report/
+
+      - name: Publicar relatório no GitHub Pages
+        id: deployment
+        if: always() && steps.upload_pages.outcome == 'success' && github.event_name != 'pull_request'
+        uses: actions/deploy-pages@v4
+
+      - name: Exibir endereço do relatório
+        if: steps.deployment.outcome == 'success'
+        run: |
+          echo "Relatório Allure publicado com sucesso!"
+          echo "${{ steps.deployment.outputs.page_url }}"
